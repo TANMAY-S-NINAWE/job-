@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobPortal – Full Application Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0e0f13; --bg-card:#161820; --bg-input:#1d1f28; --border:#2a2d3a;
+  --accent:#e8c547; --accent-dim:#c9a93a; --text:#e8e9f0; --text-muted:#7a7f99;
+  --text-subtle:#4a4f66; --success:#4caf83; --error:#e05c5c; --info:#5c9de0;
+  --radius:10px; --radius-lg:18px; --shadow:0 4px 24px rgba(0,0,0,.45);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.65}
+a{color:var(--accent);text-decoration:none}
+h1,h2,h3,h4{font-family:'Playfair Display',serif;line-height:1.2}
+
+/* Navbar */
+.navbar{position:sticky;top:0;z-index:100;background:rgba(14,15,19,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--text)}.brand span{color:var(--accent)}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-links a,.nav-btn{color:var(--text-muted);font-size:.875rem;font-weight:500;padding:8px 14px;border-radius:8px;transition:.2s;cursor:pointer;border:none;background:none;font-family:'DM Sans',sans-serif}
+.nav-links a:hover,.nav-btn:hover{background:var(--bg-input);color:var(--text)}
+.nav-links .primary{background:var(--accent);color:#0e0f13!important;font-weight:600;padding:8px 18px}
+.nav-links .primary:hover{background:var(--accent-dim)}
+
+/* Layout */
+.container{max-width:1160px;margin:0 auto;padding:0 24px}
+.page{display:none}.page.active{display:block}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;border:none;cursor:pointer;transition:.2s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#0e0f13}.btn-primary:hover{background:var(--accent-dim);transform:translateY(-1px);box-shadow:0 4px 16px rgba(232,197,71,.25)}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:var(--error);color:#fff}.btn-sm{padding:7px 16px;font-size:.8rem}.btn-full{width:100%;justify-content:center}
+
+/* Forms */
+.form-group{margin-bottom:20px}
+.form-group label{display:block;font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px}
+.form-control{width:100%;background:var(--bg-input);border:1.5px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;padding:11px 16px;transition:.2s;outline:none}
+.form-control:focus{border-color:var(--accent)}
+.form-control::placeholder{color:var(--text-subtle)}
+textarea.form-control{min-height:110px;resize:vertical}
+
+/* Cards */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px}
+
+/* Job Cards */
+.job-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.job-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;display:flex;flex-direction:column;gap:14px;transition:.2s;position:relative;overflow:hidden;cursor:default}
+.job-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:.2s}
+.job-card:hover{border-color:rgba(232,197,71,.4);transform:translateY(-2px);box-shadow:var(--shadow)}.job-card:hover::before{opacity:1}
+.job-card-header{display:flex;justify-content:space-between;align-items:flex-start}
+.company-logo{width:44px;height:44px;background:var(--bg-input);border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1rem;color:var(--accent)}
+.badge{font-size:.72rem;font-weight:600;letter-spacing:.05em;padding:4px 10px;border-radius:20px;background:rgba(232,197,71,.12);color:var(--accent);border:1px solid rgba(232,197,71,.25)}
+.badge.remote{background:rgba(76,175,131,.12);color:var(--success);border-color:rgba(76,175,131,.25)}
+.badge.part{background:rgba(92,157,224,.12);color:var(--info);border-color:rgba(92,157,224,.25)}
+.job-title{font-size:1.05rem;font-weight:600}.job-company{font-size:.85rem;color:var(--text-muted);margin-top:2px}
+.job-meta{display:flex;flex-wrap:wrap;gap:10px}
+.job-meta span{font-size:.8rem;color:var(--text-muted)}
+.salary{font-weight:600;color:var(--success);font-size:.85rem}
+.job-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}
+
+/* Hero */
+.hero{padding:80px 24px 56px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 900px 600px at 50% -100px,rgba(232,197,71,.1),transparent 70%);pointer-events:none}
+.hero-sub{font-size:1.05rem;color:var(--text-muted);max-width:520px;margin:16px auto 36px}
+.hero-stats{display:flex;justify-content:center;gap:48px;margin-top:48px}
+.stat-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--accent)}
+.stat-label{font-size:.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em}
+
+/* Search */
+.search-bar{display:flex;background:var(--bg-card);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;max-width:660px;margin:0 auto;box-shadow:var(--shadow)}
+.search-bar input{flex:1;background:transparent;border:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;padding:14px 20px;outline:none}
+.search-bar input::placeholder{color:var(--text-subtle)}
+.search-bar button{background:var(--accent);border:none;color:#0e0f13;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.9rem;padding:14px 24px;cursor:pointer;transition:.2s}
+.search-bar button:hover{background:var(--accent-dim)}
+
+/* Filter chips */
+.filters-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:20px 0}
+.chip{background:var(--bg-card);border:1.5px solid var(--border);border-radius:8px;color:var(--text-muted);font-size:.82rem;font-weight:500;padding:7px 14px;cursor:pointer;transition:.2s;font-family:'DM Sans',sans-serif}
+.chip.active,.chip:hover{border-color:var(--accent);color:var(--accent);background:rgba(232,197,71,.07)}
+
+/* Auth */
+.auth-wrapper{min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:40px 24px;background:radial-gradient(ellipse 800px 600px at 60% 40%,rgba(232,197,71,.06),transparent 70%)}
+.auth-card{width:100%;max-width:440px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:40px}
+.auth-title{font-size:1.7rem;margin-bottom:6px}
+.auth-subtitle{color:var(--text-muted);font-size:.9rem;margin-bottom:32px}
+.auth-divider{text-align:center;position:relative;margin:24px 0;color:var(--text-subtle);font-size:.8rem}
+.auth-divider::before,.auth-divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border)}
+.auth-divider::before{left:0}.auth-divider::after{right:0}
+
+/* Flash */
+.flash{padding:13px 18px;border-radius:var(--radius);font-size:.875rem;font-weight:500;display:flex;align-items:center;gap:10px;margin-bottom:18px;animation:slideIn .3s ease}
+.flash-success{background:rgba(76,175,131,.15);border:1px solid rgba(76,175,131,.35);color:var(--success)}
+.flash-error{background:rgba(224,92,92,.15);border:1px solid rgba(224,92,92,.35);color:var(--error)}
+.flash-info{background:rgba(92,157,224,.15);border:1px solid rgba(92,157,224,.35);color:var(--info)}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Modal */
+.overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:.25s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:36px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;transform:translateY(16px);transition:.25s}
+.overlay.open .modal{transform:translateY(0)}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px}
+.modal-close{background:none;border:none;color:var(--text-muted);font-size:1.5rem;cursor:pointer;line-height:1}
+.modal-close:hover{color:var(--text)}
+
+/* Profile */
+.profile-layout{display:grid;grid-template-columns:260px 1fr;gap:28px;padding:40px 0}
+.sidebar{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;height:fit-content}
+.avatar{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-dim));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.9rem;color:#0e0f13;font-weight:700;margin:0 auto 16px}
+.progress-bar{height:6px;background:var(--border);border-radius:3px;margin:10px 0}
+.progress-fill{height:100%;border-radius:3px;background:var(--accent);transition:width .5s}
+
+/* Table */
+.table-wrap{overflow-x:auto;border-radius:var(--radius-lg);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--bg-input);padding:13px 18px;text-align:left;font-size:.75rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-muted)}
+td{padding:13px 18px;border-top:1px solid var(--border);font-size:.875rem}
+tr:hover td{background:rgba(255,255,255,.02)}
+.status-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.73rem;font-weight:600;text-transform:capitalize}
+.s-pending{background:rgba(232,197,71,.15);color:var(--accent)}
+.s-reviewed{background:rgba(92,157,224,.15);color:var(--info)}
+.s-shortlisted{background:rgba(76,175,131,.15);color:var(--success)}
+.s-rejected{background:rgba(224,92,92,.15);color:var(--error)}
+
+/* Admin */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px}
+.stat-card .num{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--accent);font-weight:700}
+.stat-card .lbl{font-size:.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.07em;margin-top:4px}
+
+footer{border-top:1px solid var(--border);padding:28px 24px;text-align:center;color:var(--text-subtle);font-size:.82rem;margin-top:60px}
+footer span{color:var(--accent)}
+
+/* File structure */
+.tree{font-family:'DM Mono',monospace,monospace;font-size:.83rem;line-height:1.9;color:var(--text-muted)}
+.tree .dir{color:var(--accent);font-weight:600}
+.tree .file{color:var(--text)}
+.tree .note{color:var(--text-subtle);font-style:italic}
+
+/* Doc section */
+.doc-section{margin-bottom:40px}
+.doc-section h3{font-size:1rem;font-weight:600;font-family:'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:10px}
+.api-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.method{font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:6px;letter-spacing:.06em}
+.GET{background:rgba(76,175,131,.2);color:var(--success)}
+.POST{background:rgba(92,157,224,.2);color:var(--info)}
+.PUT{background:rgba(232,197,71,.2);color:var(--accent)}
+.DELETE{background:rgba(224,92,92,.2);color:var(--error)}
+.endpoint{font-family:monospace;font-size:.85rem;color:var(--text)}
+.api-desc{font-size:.82rem;color:var(--text-muted);margin-left:auto}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     NAVBAR
+═══════════════════════════════════════════════════════════ -->
+<nav class="navbar">
+  <div class="brand">Job<span>Portal</span></div>
+  <div class="nav-links">
+    <button class="nav-btn" onclick="showPage('jobs')">Browse Jobs</button>
+    <button class="nav-btn" onclick="showPage('profile')">Profile</button>
+    <button class="nav-btn" onclick="showPage('applications')">My Applications</button>
+    <button class="nav-btn" onclick="showPage('admin')">Admin</button>
+    <button class="nav-btn" onclick="showPage('docs')">Setup Guide</button>
+    <button class="nav-btn primary" onclick="showPage('register')">Sign Up</button>
+  </div>
+</nav>
+
+<!-- Flash container -->
+<div id="flashWrap" style="padding:0 32px"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE: JOBS
+═══════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-jobs">
+  <section class="hero">
+    <p style="font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;font-weight:600">✦ Opportunities await</p>
+    <h1 style="font-size:clamp(2rem,5vw,3.2rem)">Find Your Next<br>Great <span style="color:var(--accent)">Role</span></h1>
+    <p class="hero-sub">Thousands of companies are hiring. Discover roles that match your skills and ambitions.</p>
+    <div class="search-bar">
+      <input type="text" id="searchQ" placeholder="Search job title, company or location…" oninput="filterJobs()">
+      <button onclick="filterJobs()">Search</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-num">8</div><div class="stat-label">Open Roles</div></div>
+      <div><div class="stat-num">50+</div><div class="stat-label">Companies</div></div>
+      <div><div class="stat-num">12</div><div class="stat-label">Categories</div></div>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="filters-row">
+      <span style="font-size:.78rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.07em">Filter:</span>
+      <button class="chip active" onclick="setType(this,'')">All Types</button>
+      <button class="chip" onclick="setType(this,'Full-Time')">Full-Time</button>
+      <button class="chip" onclick="setType(this,'Part-Time')">Part-Time</button>
+      <button class="chip" onclick="setType(this,'Remote')">Remote</button>
+      <button class="chip" onclick="setType(this,'Internship')">Internship</button>
+    </div>
+    <div class="job-grid" id="jobGrid"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE: LOGIN
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-login">
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <h2 class="auth-title">Welcome back</h2>
+      <p class="auth-subtitle">Sign in to continue your job search.</p>
+      <div class="form-group"><label>Email</label><input type="email" class="form-control" placeholder="you@example.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" class="form-control" placeholder="••••••••"></div>
+      <button class="btn btn-primary btn-full" onclick="mockLogin()">Sign In</button>
+      <div class="auth-divider">or</div>
+      <p style="text-align:center;color:var(--text-muted);font-size:.9rem">Don't have an account? <a href="#" onclick="showPage('register')">Create one</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE: REGISTER
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-register">
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <h2 class="auth-title">Create account</h2>
+      <p class="auth-subtitle">Join thousands of job seekers finding their dream roles.</p>
+      <div class="form-group"><label>Full Name</label><input type="text" class="form-control" placeholder="Jane Smith"></div>
+      <div class="form-group"><label>Email</label><input type="email" class="form-control" placeholder="you@example.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" class="form-control" placeholder="Min. 8 characters"></div>
+      <div class="form-group"><label>Confirm Password</label><input type="password" class="form-control" placeholder="Repeat password"></div>
+      <button class="btn btn-primary btn-full" onclick="mockRegister()">Create Account</button>
+      <div class="auth-divider">or</div>
+      <p style="text-align:center;color:var(--text-muted);font-size:.9rem">Already have an account? <a href="#" onclick="showPage('login')">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE: PROFILE
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-profile">
+  <div class="container">
+    <div class="profile-layout">
+      <aside class="sidebar">
+        <div class="avatar">JS</div>
+        <div style="text-align:center">
+          <h3 style="font-size:1.1rem">Jane Smith</h3>
+          <p style="color:var(--text-muted);font-size:.85rem">jane@example.com</p>
+          <p style="color:var(--text-subtle);font-size:.78rem;margin-top:6px">Senior Frontend Developer</p>
+        </div>
+        <div style="margin:20px 0">
+          <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:6px">
+            <span style="color:var(--text-muted)">Profile Completion</span>
+            <span style="color:var(--accent);font-weight:600">72%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:72%"></div></div>
+          <p style="font-size:.75rem;color:var(--text-subtle);margin-top:6px">Upload resume to reach 100%</p>
+        </div>
+        <button class="btn btn-outline btn-sm btn-full" style="margin-top:8px">📄 View Resume</button>
+        <button class="btn btn-outline btn-sm btn-full" style="margin-top:10px" onclick="showPage('applications')">My Applications</button>
+      </aside>
+      <main>
+        <h2 style="font-size:1.6rem;margin-bottom:28px">Edit Profile</h2>
+        <div class="card" style="margin-bottom:18px">
+          <div style="font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:18px">Basic Info</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="form-group" style="margin-bottom:0"><label>Professional Headline</label><input type="text" class="form-control" value="Senior Frontend Developer"></div>
+            <div class="form-group" style="margin-bottom:0"><label>Phone</label><input type="text" class="form-control" value="+1 (555) 123-4567"></div>
+          </div>
+          <div class="form-group" style="margin-top:14px;margin-bottom:0"><label>Location</label><input type="text" class="form-control" value="San Francisco, CA"></div>
+        </div>
+        <div class="card" style="margin-bottom:18px">
+          <div style="font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:18px">Skills</div>
+          <div class="form-group" style="margin-bottom:0"><label>Skills <span style="color:var(--text-subtle);text-transform:none;font-weight:400">(comma-separated)</span></label>
+          <textarea class="form-control" rows="3">React, TypeScript, Node.js, AWS, Docker, GraphQL</textarea></div>
+        </div>
+        <div class="card" style="margin-bottom:18px">
+          <div style="font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:18px">Education</div>
+          <textarea class="form-control" rows="3">B.Sc Computer Science – Stanford University (2016-2020)</textarea>
+        </div>
+        <div class="card" style="margin-bottom:18px">
+          <div style="font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:18px">Experience</div>
+          <textarea class="form-control" rows="4">Senior Frontend Dev @ TechCorp (2021-Present)&#10;- Led team of 5 engineers&#10;- Built design system used by 12 products</textarea>
+        </div>
+        <div class="card" style="margin-bottom:22px">
+          <div style="font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:18px">Resume Upload</div>
+          <input type="file" class="form-control" accept=".pdf,.doc,.docx">
+        </div>
+        <button class="btn btn-primary" onclick="showFlashMsg('success','Profile saved successfully!')">Save Profile</button>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE: MY APPLICATIONS
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-applications">
+  <div class="container" style="padding-top:40px;padding-bottom:60px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:32px">
+      <div><h2>My Applications</h2><p style="color:var(--text-muted);margin-top:4px">Track the status of all your job applications.</p></div>
+      <button class="btn btn-outline" onclick="showPage('jobs')">Browse More Jobs</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Job Title</th><th>Company</th><th>Location</th><th>Type</th><th>Applied</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td style="font-weight:500">Senior Frontend Developer</td><td style="color:var(--text-muted)">TechNova Inc.</td><td style="color:var(--text-muted)">San Francisco, CA</td><td><span class="badge">Full-Time</span></td><td style="color:var(--text-muted);font-size:.8rem">2 days ago</td><td><span class="status-badge s-pending">pending</span></td></tr>
+          <tr><td style="font-weight:500">UX/UI Designer</td><td style="color:var(--text-muted)">PixelCraft Studio</td><td style="color:var(--text-muted)">Remote</td><td><span class="badge remote">Remote</span></td><td style="color:var(--text-muted);font-size:.8rem">5 days ago</td><td><span class="status-badge s-shortlisted">shortlisted</span></td></tr>
+          <tr><td style="font-weight:500">Data Analyst</td><td style="color:var(--text-muted)">Insightful Analytics</td><td style="color:var(--text-muted)">Austin, TX</td><td><span class="badge">Full-Time</span></td><td style="color:var(--text-muted);font-size:.8rem">1 week ago</td><td><span class="status-badge s-reviewed">reviewed</span></td></tr>
+          <tr><td style="font-weight:500">DevOps Engineer</td><td style="color:var(--text-muted)">InfraCore</td><td style="color:var(--text-muted)">Remote</td><td><span class="badge remote">Remote</span></td><td style="color:var(--text-muted);font-size:.8rem">2 weeks ago</td><td><span class="status-badge s-rejected">rejected</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE: ADMIN
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-admin">
+  <div class="container" style="padding-top:40px;padding-bottom:60px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:32px">
+      <div><h2>Admin Dashboard</h2><p style="color:var(--text-muted);margin-top:4px">Manage jobs and review applications.</p></div>
+      <button class="btn btn-primary" onclick="openOverlay('postJobOverlay')">+ Post New Job</button>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="num">8</div><div class="lbl">Active Jobs</div></div>
+      <div class="stat-card"><div class="num">124</div><div class="lbl">Job Seekers</div></div>
+      <div class="stat-card"><div class="num">47</div><div class="lbl">Applications</div></div>
+      <div class="stat-card"><div class="num" style="color:var(--accent)">12</div><div class="lbl">Pending Review</div></div>
+    </div>
+    <div style="display:flex;gap:4px;margin-bottom:22px;border-bottom:1px solid var(--border);padding-bottom:0">
+      <button class="chip active" id="atab-jobs" onclick="adminTab('jobs')">Job Listings</button>
+      <button class="chip" id="atab-apps"  onclick="adminTab('apps')">Applications</button>
+    </div>
+    <!-- Admin Jobs -->
+    <div id="apanel-jobs">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Title</th><th>Company</th><th>Location</th><th>Type</th><th>Category</th><th>Actions</th></tr></thead>
+          <tbody id="adminJobsBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <!-- Admin Apps -->
+    <div id="apanel-apps" style="display:none">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Applicant</th><th>Email</th><th>Job</th><th>Applied</th><th>Status</th><th>Update</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:500">Jane Smith</td><td style="color:var(--text-muted)">jane@example.com</td><td>Senior Frontend Developer</td><td style="font-size:.8rem;color:var(--text-muted)">2 days ago</td><td><span class="status-badge s-pending">pending</span></td><td><select class="chip" style="cursor:pointer;font-size:.75rem"><option>pending</option><option>reviewed</option><option>shortlisted</option><option>rejected</option></select></td></tr>
+            <tr><td style="font-weight:500">Alex Johnson</td><td style="color:var(--text-muted)">alex@example.com</td><td>UX/UI Designer</td><td style="font-size:.8rem;color:var(--text-muted)">3 days ago</td><td><span class="status-badge s-reviewed">reviewed</span></td><td><select class="chip" style="cursor:pointer;font-size:.75rem"><option>pending</option><option selected>reviewed</option><option>shortlisted</option><option>rejected</option></select></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE: DOCS / SETUP GUIDE
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-docs">
+  <div class="container" style="padding-top:40px;padding-bottom:60px;max-width:900px">
+    <h2 style="margin-bottom:8px">Setup &amp; Documentation</h2>
+    <p style="color:var(--text-muted);margin-bottom:40px">Everything you need to get JobPortal running locally or on a server.</p>
+
+    <!-- File Structure -->
+    <div class="doc-section">
+      <h3>📁 File Structure (23 files)</h3>
+      <div class="card">
+        <div class="tree">
+<span class="dir">jobportal/</span>
+├── <span class="file">index.php</span>                       <span class="note">← entry point, redirects to jobs</span>
+├── <span class="file">.htaccess</span>                       <span class="note">← security + URL routing</span>
+├── <span class="file">database.sql</span>                    <span class="note">← full schema + seed data</span>
+│
+├── <span class="dir">backend/</span>
+│   ├── <span class="dir">config/</span>
+│   │   └── <span class="file">db.php</span>                  <span class="note">← PDO connection, edit credentials here</span>
+│   ├── <span class="dir">includes/</span>
+│   │   └── <span class="file">helpers.php</span>             <span class="note">← session, flash, auth guards, JSON util</span>
+│   └── <span class="dir">api/</span>
+│       ├── <span class="file">auth.php</span>               <span class="note">← register / login / logout</span>
+│       ├── <span class="file">jobs.php</span>               <span class="note">← list jobs, single job, search &amp; filter</span>
+│       ├── <span class="file">profile.php</span>            <span class="note">← GET &amp; POST profile, resume upload</span>
+│       ├── <span class="file">applications.php</span>       <span class="note">← submit application, list mine</span>
+│       ├── <span class="file">admin_jobs.php</span>         <span class="note">← CRUD jobs (admin only)</span>
+│       ├── <span class="file">admin_apps.php</span>         <span class="note">← update application status (admin)</span>
+│       └── <span class="file">serve_file.php</span>         <span class="note">← secure resume file serving</span>
+│
+├── <span class="dir">frontend/</span>
+│   ├── <span class="dir">css/</span>
+│   │   └── <span class="file">style.css</span>              <span class="note">← full dark editorial theme</span>
+│   ├── <span class="dir">js/</span>
+│   │   └── <span class="file">app.js</span>                 <span class="note">← API helper, flash, modal, utils</span>
+│   └── <span class="dir">pages/</span>
+│       ├── <span class="file">jobs.php</span>               <span class="note">← home / job listings page</span>
+│       ├── <span class="file">login.php</span>              <span class="note">← login page</span>
+│       ├── <span class="file">register.php</span>           <span class="note">← registration page</span>
+│       ├── <span class="file">profile.php</span>            <span class="note">← profile create/edit</span>
+│       ├── <span class="file">my-applications.php</span>    <span class="note">← applicant's application tracker</span>
+│       ├── <span class="file">logout.php</span>             <span class="note">← destroys session</span>
+│       └── <span class="dir">partials/</span>
+│           ├── <span class="file">header.php</span>          <span class="note">← shared &lt;head&gt; + navbar + flash</span>
+│           └── <span class="file">footer.php</span>          <span class="note">← shared footer + JS include</span>
+│
+├── <span class="dir">admin/</span>
+│   └── <span class="file">dashboard.php</span>           <span class="note">← admin panel: stats, jobs, applications</span>
+│
+└── <span class="dir">uploads/</span>
+    └── <span class="dir">resumes/</span>                    <span class="note">← uploaded resumes (chmod 755)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Database Schema -->
+    <div class="doc-section">
+      <h3>🗄️ Database Tables</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="card">
+          <div style="color:var(--accent);font-weight:600;margin-bottom:12px;font-family:monospace">users</div>
+          <div style="font-size:.82rem;color:var(--text-muted);line-height:2">
+            id · name · email · password (bcrypt)<br>role (seeker|admin) · created_at · updated_at
+          </div>
+        </div>
+        <div class="card">
+          <div style="color:var(--accent);font-weight:600;margin-bottom:12px;font-family:monospace">profiles</div>
+          <div style="font-size:.82rem;color:var(--text-muted);line-height:2">
+            id · user_id (FK) · headline · phone<br>location · skills · education · experience<br>resume_path · is_complete
+          </div>
+        </div>
+        <div class="card">
+          <div style="color:var(--accent);font-weight:600;margin-bottom:12px;font-family:monospace">jobs</div>
+          <div style="font-size:.82rem;color:var(--text-muted);line-height:2">
+            id · title · company · location · type<br>category · salary_range · description<br>requirements · posted_by (FK) · is_active
+          </div>
+        </div>
+        <div class="card">
+          <div style="color:var(--accent);font-weight:600;margin-bottom:12px;font-family:monospace">applications</div>
+          <div style="font-size:.82rem;color:var(--text-muted);line-height:2">
+            id · job_id (FK) · user_id (FK)<br>cover_letter · status (pending|reviewed<br>|shortlisted|rejected) · applied_at
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Endpoints -->
+    <div class="doc-section">
+      <h3>🔌 API Endpoints</h3>
+      <div class="card">
+        <div class="api-row"><span class="method POST">POST</span><span class="endpoint">/backend/api/auth.php</span><span class="api-desc">action: register | login | logout</span></div>
+        <div class="api-row"><span class="method GET">GET</span><span class="endpoint">/backend/api/jobs.php</span><span class="api-desc">List jobs (search, category, type, page)</span></div>
+        <div class="api-row"><span class="method GET">GET</span><span class="endpoint">/backend/api/jobs.php?id=N</span><span class="api-desc">Single job detail</span></div>
+        <div class="api-row"><span class="method GET">GET</span><span class="endpoint">/backend/api/profile.php</span><span class="api-desc">Get current user's profile</span></div>
+        <div class="api-row"><span class="method POST">POST</span><span class="endpoint">/backend/api/profile.php</span><span class="api-desc">Save profile (multipart/form-data)</span></div>
+        <div class="api-row"><span class="method POST">POST</span><span class="endpoint">/backend/api/applications.php</span><span class="api-desc">Submit job application</span></div>
+        <div class="api-row"><span class="method GET">GET</span><span class="endpoint">/backend/api/applications.php</span><span class="api-desc">List my applications (or all for admin)</span></div>
+        <div class="api-row"><span class="method POST">POST</span><span class="endpoint">/backend/api/admin_jobs.php</span><span class="api-desc">Create job (admin)</span></div>
+        <div class="api-row"><span class="method PUT">PUT</span><span class="endpoint">/backend/api/admin_jobs.php</span><span class="api-desc">Update job (admin)</span></div>
+        <div class="api-row"><span class="method DELETE">DELETE</span><span class="endpoint">/backend/api/admin_jobs.php?id=N</span><span class="api-desc">Deactivate job (admin)</span></div>
+        <div class="api-row" style="border-bottom:none"><span class="method POST">POST</span><span class="endpoint">/backend/api/admin_apps.php</span><span class="api-desc">Update application status (admin)</span></div>
+      </div>
+    </div>
+
+    <!-- Installation Steps -->
+    <div class="doc-section">
+      <h3>🚀 Installation Steps</h3>
+      <div class="card">
+        <div style="counter-reset:steps">
+          <div style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)">
+            <div style="width:28px;height:28px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#0e0f13;font-size:.85rem;flex-shrink:0">1</div>
+            <div><strong>Copy files</strong> — Place the <code style="background:var(--bg-input);padding:2px 6px;border-radius:4px">jobportal/</code> folder inside your web root (<code style="background:var(--bg-input);padding:2px 6px;border-radius:4px">htdocs/</code> or <code style="background:var(--bg-input);padding:2px 6px;border-radius:4px">/var/www/html/</code>).</div>
+          </div>
+          <div style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)">
+            <div style="width:28px;height:28px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#0e0f13;font-size:.85rem;flex-shrink:0">2</div>
+            <div><strong>Import database</strong> — Create a MySQL database named <code style="background:var(--bg-input);padding:2px 6px;border-radius:4px">job_portal</code>, then run <code style="background:var(--bg-input);padding:2px 6px;border-radius:4px">database.sql</code> to create tables and seed data.</div>
+          </div>
+          <div style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)">
+            <div style="width:28px;height:28px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#0e0f13;font-size:.85rem;flex-shrink:0">3</div>
+            <div><strong>Configure DB credentials</strong> — Edit <code style="background:var(--bg-input);padding:2px 6px;border-radius:4px">backend/config/db.php</code> and set <code>DB_HOST</code>, <code>DB_USER</code>, <code>DB_PASS</code>.</div>
+          </div>
+          <div style="display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)">
+            <div style="width:28px;height:28px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#0e0f13;font-size:.85rem;flex-shrink:0">4</div>
+            <div><strong>Set permissions</strong> — Ensure <code style="background:var(--bg-input);padding:2px 6px;border-radius:4px">uploads/resumes/</code> is writable by the web server: <code style="background:var(--bg-input);padding:2px 6px;border-radius:4px">chmod 755 uploads/resumes</code></div>
+          </div>
+          <div style="display:flex;gap:16px;padding:14px 0">
+            <div style="width:28px;height:28px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#0e0f13;font-size:.85rem;flex-shrink:0">5</div>
+            <div><strong>Visit the app</strong> — Navigate to <code style="background:var(--bg-input);padding:2px 6px;border-radius:4px">http://localhost/jobportal/</code>. Admin login: <strong>admin@jobportal.com</strong> / <strong>Admin@1234</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Requirements -->
+    <div class="doc-section">
+      <h3>⚙️ Requirements</h3>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+        <div class="card" style="text-align:center">
+          <div style="font-size:1.5rem;margin-bottom:8px">🐘</div>
+          <div style="font-weight:600">PHP 8.0+</div>
+          <div style="font-size:.8rem;color:var(--text-muted);margin-top:4px">Extensions: PDO, pdo_mysql, fileinfo</div>
+        </div>
+        <div class="card" style="text-align:center">
+          <div style="font-size:1.5rem;margin-bottom:8px">🗄️</div>
+          <div style="font-weight:600">MySQL 8.0+</div>
+          <div style="font-size:.8rem;color:var(--text-muted);margin-top:4px">or MariaDB 10.4+</div>
+        </div>
+        <div class="card" style="text-align:center">
+          <div style="font-size:1.5rem;margin-bottom:8px">🌐</div>
+          <div style="font-weight:600">Apache / Nginx</div>
+          <div style="font-size:.8rem;color:var(--text-muted);margin-top:4px">mod_rewrite enabled (Apache)</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     APPLY MODAL
+═══════════════════════════════════════════════════════════ -->
+<div class="overlay" id="applyOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h3 id="applyJobTitle">Apply for Job</h3>
+        <p style="color:var(--text-muted);font-size:.85rem;margin-top:4px" id="applyJobCo"></p>
+      </div>
+      <button class="modal-close" onclick="closeOverlay('applyOverlay')">×</button>
+    </div>
+    <div id="applyFlash"></div>
+    <div class="form-group">
+      <label>Cover Letter (optional)</label>
+      <textarea class="form-control" rows="5" placeholder="Tell the employer why you're a great fit for this role…"></textarea>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="mockApply()">Submit Application</button>
+  </div>
+</div>
+
+<!-- Post Job Modal (Admin) -->
+<div class="overlay" id="postJobOverlay">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <h3>Post New Job</h3>
+      <button class="modal-close" onclick="closeOverlay('postJobOverlay')">×</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="form-group"><label>Job Title</label><input type="text" class="form-control" placeholder="e.g. Senior Developer"></div>
+      <div class="form-group"><label>Company</label><input type="text" class="form-control" placeholder="e.g. Acme Corp"></div>
+      <div class="form-group"><label>Location</label><input type="text" class="form-control" placeholder="City, State or Remote"></div>
+      <div class="form-group"><label>Job Type</label><select class="form-control"><option>Full-Time</option><option>Part-Time</option><option>Remote</option><option>Contract</option><option>Internship</option></select></div>
+      <div class="form-group"><label>Category</label><input type="text" class="form-control" placeholder="e.g. Engineering"></div>
+      <div class="form-group"><label>Salary Range</label><input type="text" class="form-control" placeholder="e.g. $80k – $120k"></div>
+    </div>
+    <div class="form-group"><label>Job Description</label><textarea class="form-control" rows="3" placeholder="Describe the role…"></textarea></div>
+    <div class="form-group"><label>Requirements</label><textarea class="form-control" rows="2" placeholder="Required skills…"></textarea></div>
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-primary" onclick="closeOverlay('postJobOverlay');showFlashMsg('success','Job posted successfully!')">Save Job</button>
+      <button class="btn btn-outline" onclick="closeOverlay('postJobOverlay')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2025 <span>JobPortal</span> · Built with PHP & MySQL · All rights reserved.</p>
+</footer>
+
+<script>
+// ── Data ────────────────────────────────────────────────────
+const JOBS = [
+  { id:1, title:'Senior Frontend Developer', company:'TechNova Inc.', location:'San Francisco, CA', type:'Full-Time', category:'Engineering', salary:'$120k – $160k', ago:'3 days ago' },
+  { id:2, title:'UX/UI Designer', company:'PixelCraft Studio', location:'Remote', type:'Remote', category:'Design', salary:'$90k – $120k', ago:'5 days ago' },
+  { id:3, title:'Backend Engineer – Node.js', company:'CloudBase', location:'New York, NY', type:'Full-Time', category:'Engineering', salary:'$130k – $170k', ago:'1 week ago' },
+  { id:4, title:'Data Analyst', company:'Insightful Analytics', location:'Austin, TX', type:'Full-Time', category:'Data', salary:'$80k – $110k', ago:'1 week ago' },
+  { id:5, title:'Product Manager', company:'LaunchPad Ventures', location:'Chicago, IL', type:'Full-Time', category:'Product', salary:'$110k – $145k', ago:'2 weeks ago' },
+  { id:6, title:'DevOps Engineer', company:'InfraCore', location:'Remote', type:'Remote', category:'Engineering', salary:'$125k – $155k', ago:'2 weeks ago' },
+  { id:7, title:'Marketing Manager', company:'GrowthHive', location:'Los Angeles, CA', type:'Full-Time', category:'Marketing', salary:'$85k – $115k', ago:'3 weeks ago' },
+  { id:8, title:'Mobile Developer', company:'AppForge', location:'Seattle, WA', type:'Full-Time', category:'Engineering', salary:'$115k – $150k', ago:'1 month ago' },
+];
+
+let filterType = '';
+
+// ── Page navigation ─────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id)?.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── Job rendering ───────────────────────────────────────────
+function badgeClass(t) { return t==='Remote'?'remote':t==='Part-Time'?'part':''; }
+function letter(n) { return n.charAt(0).toUpperCase(); }
+
+function renderJobs() {
+  const q    = (document.getElementById('searchQ')?.value||'').toLowerCase();
+  const grid = document.getElementById('jobGrid');
+  const jobs = JOBS.filter(j =>
+    (!filterType || j.type === filterType) &&
+    (!q || j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q) || j.location.toLowerCase().includes(q))
+  );
+
+  if (!jobs.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--text-muted)"><h3 style="color:var(--text)">No jobs found</h3><p>Try different keywords or filters.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = jobs.map(j => `
+    <div class="job-card">
+      <div class="job-card-header">
+        <div class="company-logo">${letter(j.company)}</div>
+        <span class="badge ${badgeClass(j.type)}">${j.type}</span>
+      </div>
+      <div>
+        <div class="job-title">${j.title}</div>
+        <div class="job-company">${j.company}</div>
+      </div>
+      <div class="job-meta">
+        <span>📍 ${j.location}</span>
+        <span>🏷️ ${j.category}</span>
+        <span class="salary">💰 ${j.salary}</span>
+      </div>
+      <div class="job-footer">
+        <span style="font-size:.75rem;color:var(--text-subtle)">${j.ago}</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm" onclick="showDetailOverlay(${j.id})">Details</button>
+          <button class="btn btn-primary btn-sm" onclick="startApply(${j.id})">Apply</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterJobs() { renderJobs(); }
+function setType(el, type) {
+  filterType = type;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderJobs();
+}
+
+// ── Apply flow ──────────────────────────────────────────────
+function startApply(id) {
+  const j = JOBS.find(j => j.id===id);
+  document.getElementById('applyJobTitle').textContent = 'Apply for: ' + j.title;
+  document.getElementById('applyJobCo').textContent    = j.company;
+  document.getElementById('applyFlash').innerHTML = '';
+  openOverlay('applyOverlay');
+}
+
+function mockApply() {
+  closeOverlay('applyOverlay');
+  showFlashMsg('success', 'Application submitted successfully! 🎉');
+}
+
+// Detail overlay (reuse apply modal)
+function showDetailOverlay(id) {
+  const j = JOBS.find(j => j.id===id);
+  document.getElementById('applyJobTitle').textContent = j.title;
+  document.getElementById('applyJobCo').textContent    = j.company + ' · ' + j.location;
+  document.getElementById('applyFlash').innerHTML = `
+    <div style="margin-bottom:16px">
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <span class="badge ${badgeClass(j.type)}">${j.type}</span>
+        <span class="badge">${j.category}</span>
+        <span class="salary" style="align-self:center">💰 ${j.salary}</span>
+      </div>
+      <p style="color:var(--text-muted);font-size:.9rem;line-height:1.7">Join a world-class team to build impactful products used by millions. Collaborate with talented engineers, designers, and PMs in a fast-moving, supportive environment.</p>
+    </div>`;
+  openOverlay('applyOverlay');
+}
+
+// ── Modals ──────────────────────────────────────────────────
+function openOverlay(id)  { document.getElementById(id)?.classList.add('open'); }
+function closeOverlay(id) { document.getElementById(id)?.classList.remove('open'); }
+document.addEventListener('click', e => { if (e.target.classList.contains('overlay')) e.target.classList.remove('open'); });
+
+// ── Flash ────────────────────────────────────────────────────
+function showFlashMsg(type, msg) {
+  const wrap = document.getElementById('flashWrap');
+  const el = document.createElement('div');
+  el.className = `flash flash-${type}`;
+  el.innerHTML = `<span>${type==='success'?'✓':type==='error'?'✕':'ℹ'}</span> ${msg}`;
+  wrap.innerHTML = '';
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// ── Mock auth ────────────────────────────────────────────────
+function mockLogin()    { showFlashMsg('success','Logged in successfully!'); showPage('jobs'); }
+function mockRegister() { showFlashMsg('success','Account created! Please log in.'); showPage('login'); }
+
+// ── Admin tabs ───────────────────────────────────────────────
+function adminTab(t) {
+  ['jobs','apps'].forEach(x => {
+    document.getElementById('apanel-'+x).style.display = x===t?'':'none';
+    document.getElementById('atab-'+x).classList.toggle('active', x===t);
+  });
+}
+
+// ── Admin job table ──────────────────────────────────────────
+function renderAdminJobs() {
+  document.getElementById('adminJobsBody').innerHTML = JOBS.map(j => `
+    <tr>
+      <td style="font-weight:500">${j.title}</td>
+      <td style="color:var(--text-muted)">${j.company}</td>
+      <td style="color:var(--text-muted)">${j.location}</td>
+      <td><span class="badge ${badgeClass(j.type)}">${j.type}</span></td>
+      <td style="color:var(--text-muted)">${j.category}</td>
+      <td>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm">Edit</button>
+          <button class="btn btn-danger btn-sm">Remove</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ── Init ─────────────────────────────────────────────────────
+renderJobs();
+renderAdminJobs();
+</script>
+</body>
+</html>
